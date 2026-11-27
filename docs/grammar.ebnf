@@ -1,0 +1,235 @@
+
+(* ====================================================== *)
+(* 1. LEXICAL STRUCTURE                                   *)
+(* ====================================================== *)
+
+identifier      = letter, { letter | digit | "_" } ;
+integer         = digit, { digit | "_" } ;
+float           = digit, { digit | "_" }, ".", digit, { digit | "_" } ;
+string          = '"', { string_char }, '"' ;
+char            = "'", char_value, "'" ;
+
+comment         = "//", { ? any character except newline ? }
+                | "/*", { ? any character ? }, "*/" ;
+
+letter          = "A"…"Z" | "a"…"z" ;
+digit           = "0"…"9" ;
+whitespace      = " " | "\t" | "\r" | "\n" ;
+
+(* ====================================================== *)
+(* 2. SOURCE FILE                                         *)
+(* ====================================================== *)
+
+source_file     = { import_decl }, { declaration } ;
+
+import_decl     = "use", ( string | import_block ) ;
+import_block    = "{", { string }, "}" ;
+
+declaration     = package_decl
+                | var_decl
+                | type_decl
+                | function_decl
+                | struct_decl
+                | interface_decl ;
+(* ====================================================== *)
+(* 3. VARIABLES AND CONSTANTS                             *)
+(* ====================================================== *)
+
+var_decl        = "var", identifier_list, [ type ], [ "=", expression ] ;
+
+const_decl      = "const", identifier_list, [ type ], "=", expression ;
+
+identifier_list = identifier, { ",", identifier } ;
+
+short_decl      = identifier_list, ":=", expression_list ;
+(* ====================================================== *)
+(* 4. TYPES                                               *)
+(* ====================================================== *)
+
+type_decl       = "type", identifier, type ;
+
+type            = named_type
+                | pointer_type
+                | array_type
+                | slice_type
+                | map_type
+                | channel_type
+                | function_type
+                | struct_type
+                | interface_type
+                | tuple_type ;
+
+named_type      = identifier;
+
+pointer_type    = "*", type ;
+
+array_type      = "[", expression, "]", type ;
+
+slice_type      = "[", "]", type ;
+
+map_type        = "map", "[", type, "]", type ;
+
+channel_type    = "chan", type
+                | "chan", "<-", type
+                | "<-", "chan", type ;
+
+function_type   = "func",
+                  "(", [ parameter_list ], ")",
+                  [ return_type ] ;
+
+tuple_type      = "(", type, ",", type, { ",", type }, ")" ;
+
+return_type     = type | tuple_type ;
+
+(* ====================================================== *)
+(* 6. STRUCTS AND INTERFACES                              *)
+(* ====================================================== *)
+
+struct_decl     = "struct", identifier
+                  "{", { field_decl }, "}" ;
+struct_type     = "struct", "{", { field_decl }, "}" ;
+
+field_decl      = identifier, type ;
+
+interface_decl  = "interface", identifier,
+                  "{", { method_signature }, "}" ;
+
+interface_type  = "interface", "{", { method_signature }, "}" ;
+
+method_signature = identifier
+                    "(", [ parameter_list ], ")",
+                    [ return_type ] ;
+
+(* ====================================================== *)
+(* 7. FUNCTIONS                                           *)
+(* ====================================================== *)
+
+function_decl   = "func", identifier,
+                  "(", [ parameter_list ], ")",
+                  [ return_type ], block ;
+parameter_list  = parameter, { ",", parameter } ;
+
+parameter       = identifier, type
+                | identifier, "...", type ;
+
+function_literal = "func", "(", [ parameter_list ], ")",
+                   [ return_type ], block ;
+
+(* ====================================================== *)
+(* 8. STATEMENTS                                          *)
+(* ====================================================== *)
+
+block           = "{", { statement }, "}" ;
+
+statement       = var_decl
+                | const_decl
+                | short_decl
+                | assignment
+                | expression_stmt
+                | return_stmt
+                | if_stmt
+                | for_stmt
+                | switch_stmt
+                | select_stmt
+                | go_stmt
+                | defer_stmt
+                | break_stmt
+                | continue_stmt
+                | block ;
+assignment      = expression, assignment_op, expression_list ;
+
+assignment_op   = "=" | "+=" | "-=" | "*=" | "/="
+                | "%=" | "&=" | "|=" | "^=" ;
+
+expression_stmt = expression ;
+
+return_stmt     = "return", [ expression_list ] ;
+
+if_stmt         = "if", [ statement, ";" ], expression,
+                  block, [ "else", ( block | if_stmt ) ] ;
+
+for_stmt        = "for", ( range_clause
+                | [ simple_stmt, ";" ], [ expression ], [ ";", simple_stmt ] ),
+                  block ;
+range_clause    = [ identifier_list, ":=" ], "range", expression ;
+
+switch_stmt     = "switch", [ expression ], "{",
+                  { case_clause }, "}" ;
+
+case_clause     = ( "case", expression_list | "default" ),
+                  ":", { statement } ;
+
+select_stmt     = "select", "{", { select_case }, "}" ;
+
+select_case     = "case", expression, ":", { statement }
+                | "default", ":", { statement } ;
+
+simple_stmt     = var_decl | short_decl | assignment | expression_stmt ;
+
+(* ====================================================== *)
+(* 9. CONCURRENCY                                         *)
+(* ====================================================== *)
+
+go_stmt         = "go", expression ;
+
+defer_stmt      = "defer", expression ;
+
+mutex_type      = "Mutex" ;
+
+atomic_type     = "Atomic", "<", type, ">" ;
+
+(* ====================================================== *)
+(* 10. EXPRESSIONS                                        *)
+(* ====================================================== *)
+
+expression      = unary_expr, { binary_op, unary_expr } ;
+
+unary_expr      = unary_op, unary_expr
+                | postfix_expr ;
+
+postfix_expr    = primary_expr, { selector
+                | index
+                | slice
+                | call
+                | generic_args } ;
+
+primary_expr    = identifier
+                | literal
+                | function_literal
+                | "(", expression, ")"
+                | composite_literal ;
+
+selector        = ".", identifier ;
+
+index           = "[", expression, "]" ;
+
+slice           = "[", [ expression ], ":",
+                  [ expression ], "]" ;
+
+call            = "(", [ expression_list ], ")" ;
+
+expression_list = expression, { ",", expression } ;
+
+composite_literal = type, "{", [ field_values ], "}" ;
+
+field_values    = expression, { ",", expression }, [ "," ] ;
+
+(* ====================================================== *)
+(* 11. OPERATORS                                          *)
+(* ====================================================== *)
+
+unary_op        = "+" | "-" | "!" | "^" | "*" | "&" | "<-" ;
+
+binary_op       = "||" | "&&"
+                | "==" | "!=" | "<" | ">" | "<=" | ">="
+                | "+" | "-" | "|" | "^"
+                | "*" | "/" | "%" | "<<" | ">>" | "&" ;
+
+assignment_op   = "=" | "+=" | "-=" | "*=" | "/=" ;
+
+(* ====================================================== *)
+(* 12. LITERALS                                           *)
+(* ====================================================== *)
+
+literal         = integer | float | string | char
+                | "true" | "false" | "nil" ;
