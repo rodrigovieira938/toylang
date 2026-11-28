@@ -16,6 +16,7 @@ namespace toylang::parsing {
             <summary>Check whether the parser is in a valid state to continue parsing the object, and if consumes all the tokens for the object</summary>
             <returns> true if the parser is in a valid state and has consumed all the tokens for the object, false otherwise </returns>
         */
+        virtual std::string_view getName() {return "<Unknowed>";}
         virtual bool parse() = 0;
     private:
         //Acts the same as a constructor
