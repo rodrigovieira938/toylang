@@ -1,6 +1,7 @@
 #pragma once
 
 #include "lexer/unicode/utf8/stream.hpp"
+#include <cstdio>
 #include <string>
 #include <vector>
 #include <format>
@@ -39,6 +40,7 @@ namespace toylang::lexing {
     }
     struct Token {
         enum Kind {
+            END_OF_FILE,
             IDENTIFIER,
             INTEGER,
             KEYWORD,
