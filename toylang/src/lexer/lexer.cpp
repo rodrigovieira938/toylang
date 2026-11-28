@@ -1,6 +1,5 @@
 #include "lexer.hpp"
 #include "lexer/unicode/utf8/stream.hpp"
-#include <iostream>
 
 using namespace toylang::lexing::unicode;
 
@@ -23,13 +22,16 @@ namespace toylang::lexing {
         auto stream = utf8::stream(src);
         std::vector<Token> tokens;
         uint32_t lineNumber = 1;
-
+        rune rune = 0;
+        auto repeatUntil = [&](auto condition) {
+            while(!stream.eof() && !condition(rune)) {
+                rune = stream.get().value_or(0); //FIXME: should this 0 be something else? maybe throw an exception?
+            }
+        };
         for (auto start = stream.position(); !stream.eof(); start = stream.position()) {
-            auto rune = stream.get().value();
+            rune = stream.get().value();
             if(utils::is_alpha(rune)) {
-                while((utils::is_alnum(rune) || rune == '_') && !stream.eof()) {
-                    rune = stream.get().value_or(0); //FIXME: should this 0 be something else? maybe throw an exception?
-                }
+                repeatUntil([](::rune r) { return !utils::is_alnum(r) && r != '_'; });
                 if(!stream.eof()) 
                     stream.rewind(); // Rewind one rune to not consume the non-alphanumeric character
                 auto end = stream.position();
@@ -41,14 +43,10 @@ namespace toylang::lexing {
                     .source = "" //TODO: should be the canonical filename
                 });
             } else if (utils::is_digit(rune)) {   
-                while(utils::is_digit(rune) && !stream.eof()) {
-                    rune = stream.get().value_or(0); //FIXME: should this 0 be something else? maybe throw an exception?
-                }
+                repeatUntil([](::rune r) { return !utils::is_digit(r); });
                 if(rune == '.') { // Check for decimal point
                     rune = stream.get().value_or(0);
-                    while(utils::is_digit(rune) && !stream.eof()) {
-                        rune = stream.get().value_or(0); //FIXME: should this 0 be something else? maybe throw an exception?
-                    }
+                    repeatUntil([](::rune r) { return !utils::is_digit(r); });
                     if(!stream.eof()) 
                         stream.rewind();
                 } else if(!stream.eof()) {
