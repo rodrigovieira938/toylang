@@ -7,7 +7,7 @@ using namespace toylang::lexing::unicode;
 namespace toylang::lexing {
 
     std::vector<std::string> keywords = {
-        "use", 
+        "use", "true", "false", "nil"
     };
 
     namespace utils {
@@ -74,7 +74,7 @@ namespace toylang::lexing {
                 rune = stream.get().value_or(0);
                 while(rune != '"') {
                     if(stream.eof()) {
-                        throw exceptions::LexerUnexpectedEOF(stream.position(), lineNumber);
+                        throw exceptions::LexerUnexpectedEOFExceotion(stream.position(), lineNumber);
                     }
                     rune = stream.get().value_or(0); //FIXME: should this 0 be something else? maybe throw an exception?
                 }
@@ -89,7 +89,7 @@ namespace toylang::lexing {
             } else if(rune =='\'') {
                 rune = stream.get().value_or(0);
                 if(stream.eof()) {
-                    throw exceptions::LexerUnexpectedEOF(stream.position(), lineNumber);
+                    throw exceptions::LexerUnexpectedEOFExceotion(stream.position(), lineNumber);
                 }
                 auto charValue = rune;
                 rune = stream.get().value_or(0);
@@ -116,7 +116,7 @@ namespace toylang::lexing {
                     while(true) {
                         rune = stream.get().value_or(0);
                         if(stream.eof()) {
-                            throw exceptions::LexerUnexpectedEOF(stream.position(), lineNumber);
+                            throw exceptions::LexerUnexpectedEOFExceotion(stream.position(), lineNumber);
                         }
                         if(rune == '*') {
                             rune = stream.get().value_or(0);

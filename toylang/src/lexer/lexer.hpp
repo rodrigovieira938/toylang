@@ -2,7 +2,9 @@
 
 #include "lexer/unicode/utf8/stream.hpp"
 #include <cstdio>
+#include <initializer_list>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <format>
 namespace toylang::lexing {
@@ -30,9 +32,9 @@ namespace toylang::lexing {
         
         unicode::rune rune;
         };
-        class LexerUnexpectedEOF : public LexerException {
+        class LexerUnexpectedEOFExceotion : public LexerException {
         public:
-            explicit LexerUnexpectedEOF(size_t column, size_t line)
+            explicit LexerUnexpectedEOFExceotion(size_t column, size_t line)
                 : LexerException("Unexpected end of file", column, line)
             {}
         
@@ -48,6 +50,44 @@ namespace toylang::lexing {
             STRING,
             CHAR
         };
+        static std::string_view kindToString(Kind k) {
+            switch(k) {
+            case END_OF_FILE:
+                return "END_OF_FILE";
+            case IDENTIFIER:
+                return "IDENTIFIER";
+            case INTEGER:
+                return "INTEGER";
+            case KEYWORD:
+                return "KEYWORD";
+            case FLOAT:
+                return "FLOAT";
+            case STRING:
+                return "STRING";
+            case CHAR:
+                return "CHAR";
+              break;
+            }
+            return "<UNKNOWNED>";
+        }
+
+        bool is(Kind kind, std::string_view text) {
+            return this->kind == kind && this->text == text; 
+        }
+        bool is(Kind kind) {
+            return this->kind == kind;
+        }
+        bool isAny(Kind kind, std::initializer_list<std::string_view> list) {
+            bool r = this->kind == kind;
+            if(!r) return false;
+            for(auto str : list) {
+                if(this->text == str) {
+                   return true; 
+                }
+            }
+            return false;
+        }
+
         Kind kind;
         std::string_view text;
         size_t line = 0, column = 0;
