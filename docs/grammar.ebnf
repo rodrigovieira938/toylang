@@ -5,7 +5,7 @@
 
 identifier      = letter, { letter | digit | "_" } ;
 integer         = digit, { digit | "_" } ;
-float           = digit, { digit | "_" }, ".", digit, { digit | "_" } ;
+float           = digit, { digit | "_" }, ".", { digit } ;
 string          = '"', { string_char }, '"' ;
 char            = "'", char_value, "'" ;
 
