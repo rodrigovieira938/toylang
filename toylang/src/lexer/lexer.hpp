@@ -41,6 +41,7 @@ namespace toylang::lexing {
         enum Kind {
             IDENTIFIER,
             INTEGER,
+            KEYWORD,
             FLOAT,
             STRING,
             CHAR

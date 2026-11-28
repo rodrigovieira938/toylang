@@ -1,9 +1,15 @@
 #include "lexer.hpp"
 #include "lexer/unicode/utf8/stream.hpp"
+#include <string>
 
 using namespace toylang::lexing::unicode;
 
 namespace toylang::lexing {
+
+    std::vector<std::string> keywords = {
+        "use", 
+    };
+
     namespace utils {
         bool is_whitespace(rune c) {
             return c == ' ' || c == '\t' || c == '\n' || c == '\r';
@@ -128,6 +134,17 @@ namespace toylang::lexing {
                 throw exceptions::LexerUnexpectedCharacterException(rune, stream.position(), lineNumber);
             }
 
+        }
+
+        for(auto& token : tokens) {
+            if(token.kind == Token::Kind::IDENTIFIER) {
+                for(auto& keyword : keywords) {
+                    if(token.text == keyword) {
+                        token.kind = Token::Kind::KEYWORD;
+                        break;
+                    }
+                }
+            }
         }
         return tokens;
     }
