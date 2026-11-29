@@ -1,17 +1,13 @@
-#include "primary_expression.hpp"
-#include "lexer/lexer.hpp"
+#include <parser/expressions/expressions.hpp>
 
 namespace toylang::parsing {
-    ParserRegistry<parsers::expressions::PrimaryExpressionParser> primary_expression_parser_registry;
-
     namespace parsers::expressions {
-        ParsingResult PrimaryExpressionParser::parse() {
+        ParsingResult ExpressionParser::parsePrimaryExpressions() {
             if(current().is(lexing::Token::IDENTIFIER)) {
                 return {
                     std::make_shared<ast::expressions::PrimaryExpressionSingleToken>(current()), true, 1
                 };
             }
-
             /*
              * Literals
              */
