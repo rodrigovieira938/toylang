@@ -77,8 +77,8 @@ namespace toylang::parsing {
             }
             return mTokens[mPosition];
         }
-        void advance() {
-            mPosition++;
+        void advance(int i = 1) {
+            mPosition+=i;
         }
     private:
         friend ParsingResult parse(const std::vector<lexing::Token>&);
