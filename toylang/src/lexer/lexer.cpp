@@ -1,18 +1,29 @@
 #include "lexer.hpp"
 #include "lexer/unicode/utf8/stream.hpp"
 #include <string>
+#include <common/list.hpp>
 
 using namespace toylang::lexing::unicode;
 
 namespace toylang::lexing {
 
-    std::vector<std::string> keywords = {
+    const std::vector<std::string> keywords = {
         "use", "true", "false", "nil"
+    };
+        const std::vector<char> single_char_symbols = {
+        '+', '-', '!', '^', '*', '&',
+        '|', '<', '>', '/', '%', '='
+    };
+
+    const std::vector<std::string_view> double_char_symbols = {
+        "||", "&&", "==", "!=", "<=", ">=",
+        "<<", ">>",
+        "+=", "-=", "*=", "/=", "<-"
     };
 
     namespace utils {
         bool is_whitespace(rune c) {
-            return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+            return c == ' ' | c == '\t' || c == '\n' || c == '\r';
         }
         bool is_digit(rune c) {
             return c >= '0' && c <= '9';
@@ -128,8 +139,31 @@ namespace toylang::lexing {
                         }
                     }
                 } else {
-                    throw exceptions::LexerUnexpectedCharacterException(rune, stream.position(), lineNumber);
+                    //Gotta make it this way
+                    if(stream.get().value_or(0) == '=') {
+
+                    } else {
+                        stream.rewind();
+                    }
+                    tokens.push_back({
+                        Token::SYMBOL,
+                        src.substr(start, stream.position()-start),
+                        lineNumber,
+                        start
+                    });
                 }
+            } else if(::toylang::utils::isAny<char>(rune, single_char_symbols)) {
+                (void)stream.get();
+                if(::toylang::utils::isAny<std::string_view>(src.substr(start, stream.position()-start), double_char_symbols)) {
+                } else {
+                    stream.rewind();
+                }
+                tokens.push_back({
+                    Token::SYMBOL,
+                    src.substr(start, stream.position()-start),
+                    lineNumber,
+                    start 
+                });
             } else {
                 throw exceptions::LexerUnexpectedCharacterException(rune, stream.position(), lineNumber);
             }

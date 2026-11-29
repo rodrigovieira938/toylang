@@ -174,7 +174,7 @@ go_stmt         = "go", expression ;
 
 defer_stmt      = "defer", expression ;
 
-mutex_type      = "Mutex" ;
+mutex_type      = "Mutex";
 
 atomic_type     = "Atomic", "<", type, ">" ;
 

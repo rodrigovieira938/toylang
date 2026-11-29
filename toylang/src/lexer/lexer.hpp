@@ -48,7 +48,8 @@ namespace toylang::lexing {
             KEYWORD,
             FLOAT,
             STRING,
-            CHAR
+            CHAR,
+            SYMBOL
         };
         static std::string_view kindToString(Kind k) {
             switch(k) {
@@ -66,7 +67,8 @@ namespace toylang::lexing {
                 return "STRING";
             case CHAR:
                 return "CHAR";
-              break;
+            case SYMBOL:
+                return "SYMBOL";
             }
             return "<UNKNOWNED>";
         }

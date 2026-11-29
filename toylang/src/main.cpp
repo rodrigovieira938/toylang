@@ -18,7 +18,7 @@ int main() {
     }
     std::cout << std::endl;
     try {
-        auto tokens = toylang::lexing::lex("hello_world 1234");
+        auto tokens = toylang::lexing::lex("hello_world == 1234 = 123");
         for (const auto& token : tokens) {
             std::cout << "Token: \"" << token.text << "\" at line " << token.line << ", column " << token.column << '\n';
         }
