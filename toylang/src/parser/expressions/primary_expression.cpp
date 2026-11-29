@@ -34,10 +34,11 @@ namespace toylang::parsing {
                 return {
                     std::make_shared<ast::expressions::PrimaryExpressionSingleToken>(current()), true, 1
                 };
-            } else if(current().isAny(lexing::Token::KEYWORD, {"true", "false", "nil"}))
+            } else if(current().isAny(lexing::Token::KEYWORD, {"true", "false", "nil"})) {
                 return {
                     std::make_shared<ast::expressions::PrimaryExpressionSingleToken>(current()), true, 1
-            } //TODO: function_literal "(", expression, ")" composite_literal ;
+                };
+            } //TODO: function_literal; "(", expression, ")"; composite_literal ;
             return {nullptr, false, 0};
         }
     }
